@@ -1,0 +1,38 @@
+{
+    "name": "app-server",
+    "module": "src/app.ts",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "typecheck": "bun check",
+        "start": "bun src/app.ts"
+    },
+    "devDependencies": {
+        "@types/bun": "latest",
+        "@types/cookie-parser": "^1.4.10",
+        "@types/express": "^5.0.6",
+        "@types/node": "^26.6.11",
+        "@types/pg": "^8.23.1",
+        "drizzle-kit": "^1.0.0-rc.6",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2"
+    },
+    "peerDependencies": {
+        "typescript": "^7"
+    },
+    "dependencies": {
+        "@keyvhq/core": "^2.2.10",
+        "@needle-di/core": "^1.2.1",
+        "cookie-parser": "^1.4.7",
+        "date-fns": "^4.4.0",
+        "dotenv": "^18.0.10",
+        "drizzle-orm": "^1.0.0-rc.6",
+        "express-file-routing": "^3.1.0",
+        "jsonwebtoken": "^9.0.3",
+        "keyv": "^6.2.0",
+        "nodemailer": "^10.6.5",
+        "pg": "^8.23.1",
+        "reflect-metadata": "^0.2.2",
+        "zod": "^4.6.7"
+    }
+}

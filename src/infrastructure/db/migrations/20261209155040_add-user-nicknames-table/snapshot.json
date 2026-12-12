@@ -1,0 +1,187 @@
+{
+    "type": "diff",
+    "version": "10",
+    "dialect": "postgres",
+    "id": "c77b777c-04f1-456f-97e7-63bec524c593",
+    "prevIds": ["2545e97f-b2bd-4f63-9f6e-cd3981ae04c3"],
+    "footprints": [
+        {
+            "statementType": "create_table",
+            "statementTarget": ["table", "public", "nickname_count"],
+            "writes": [
+                "s|tbl|public.nickname_count",
+                "n|tbl|public.nickname_count",
+                "e|tbl|public.nickname_count",
+                "n|rel|public.nickname_count",
+                "n|type|public.nickname_count",
+                "n|rel|public.nickname_count_pkey"
+            ],
+            "reads": ["n|sch|public"]
+        },
+        {
+            "statementType": "create_table",
+            "statementTarget": ["table", "public", "user_nicknames"],
+            "writes": [
+                "s|tbl|public.user_nicknames",
+                "n|tbl|public.user_nicknames",
+                "e|tbl|public.user_nicknames",
+                "n|rel|public.user_nicknames",
+                "n|type|public.user_nicknames",
+                "n|rel|public.user_nicknames_userId_unique",
+                "n|rel|public.user_nicknames_prefix_suffix_unique"
+            ],
+            "reads": ["n|sch|public"]
+        }
+    ],
+    "deltas": [
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "name": "nickname_count",
+                "isRlsEnabled": false,
+                "entityType": "tables"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "name": "user_nicknames",
+                "isRlsEnabled": false,
+                "entityType": "tables"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "nickname_count",
+                "name": "nicknamePrefix",
+                "type": "varchar(128)",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "nickname_count",
+                "name": "count",
+                "type": "integer",
+                "typeSchema": null,
+                "notNull": false,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_nicknames",
+                "name": "userId",
+                "type": "uuid",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_nicknames",
+                "name": "prefix",
+                "type": "varchar(128)",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_nicknames",
+                "name": "suffix",
+                "type": "integer",
+                "typeSchema": null,
+                "notNull": false,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_nicknames",
+                "name": "createdAt",
+                "type": "timestamp",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": "now()",
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "nickname_count",
+                "name": "nickname_count_pkey",
+                "columns": ["nicknamePrefix"],
+                "nameExplicit": false,
+                "entityType": "pks"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_nicknames",
+                "name": "user_nicknames_userId_unique",
+                "nameExplicit": false,
+                "columns": ["userId"],
+                "nullsNotDistinct": false,
+                "entityType": "uniques"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_nicknames",
+                "name": "user_nicknames_prefix_suffix_unique",
+                "nameExplicit": false,
+                "columns": ["prefix", "suffix"],
+                "nullsNotDistinct": false,
+                "entityType": "uniques"
+            }
+        }
+    ]
+}

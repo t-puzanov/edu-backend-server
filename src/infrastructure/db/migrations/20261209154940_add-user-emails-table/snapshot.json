@@ -1,0 +1,143 @@
+{
+    "type": "diff",
+    "version": "10",
+    "dialect": "postgres",
+    "id": "2545e97f-b2bd-4f63-9f6e-cd3981ae04c3",
+    "prevIds": ["4465cb4e-e7d7-470f-815a-633d08c67caa"],
+    "footprints": [
+        {
+            "statementType": "create_table",
+            "statementTarget": ["table", "public", "user_emails"],
+            "writes": [
+                "s|tbl|public.user_emails",
+                "n|tbl|public.user_emails",
+                "e|tbl|public.user_emails",
+                "n|rel|public.user_emails",
+                "n|type|public.user_emails",
+                "n|rel|public.user_emails_pkey",
+                "n|rel|public.user_emails_emailAddress_unique",
+                "n|rel|public.user_emails_userId_unique"
+            ],
+            "reads": ["n|sch|public"]
+        }
+    ],
+    "deltas": [
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "name": "user_emails",
+                "isRlsEnabled": false,
+                "entityType": "tables"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_emails",
+                "name": "id",
+                "type": "integer",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": {
+                    "type": "always",
+                    "name": "user_emails_id_seq",
+                    "increment": "1",
+                    "startWith": "1",
+                    "minValue": "1",
+                    "maxValue": "2147483647",
+                    "cache": 1,
+                    "cycle": false
+                },
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_emails",
+                "name": "emailAddress",
+                "type": "varchar(256)",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_emails",
+                "name": "userId",
+                "type": "uuid",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_emails",
+                "name": "createdAt",
+                "type": "timestamp",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": "now()",
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_emails",
+                "name": "user_emails_pkey",
+                "columns": ["id"],
+                "nameExplicit": false,
+                "entityType": "pks"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_emails",
+                "name": "user_emails_emailAddress_unique",
+                "nameExplicit": false,
+                "columns": ["emailAddress"],
+                "nullsNotDistinct": false,
+                "entityType": "uniques"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "user_emails",
+                "name": "user_emails_userId_unique",
+                "nameExplicit": false,
+                "columns": ["userId"],
+                "nullsNotDistinct": false,
+                "entityType": "uniques"
+            }
+        }
+    ]
+}
