@@ -1,8 +1,6 @@
 import type { UseCase } from "./UseCase";
 import type { Result } from "../types/Result";
 
-import type { Nickname } from "../models/UserNickname";
-
 import { AppConfigToken } from "../AppConfig";
 
 import { DateUtil } from "../ports/DateUtil";
@@ -11,15 +9,29 @@ import { AccountUnitOfWork } from "../ports/AccountUnitOfWork";
 import { NicknameGenerator } from "../ports/NicknameGenerator";
 import { VerifyAuthenticationCode } from "./VerifyAuthenticationCode";
 
+import type { UseCaseError } from "../errors";
+
 import { inject, injectable } from "@needle-di/core";
 
+/** Входные данные регистрации. */
 interface Request {
+    /** Email пользователя. */
     emailAddress: string;
+    /** Код подтверждения из письма. */
     authenticationCode: string;
 }
 
-type Response = Result<string, "invalidData">;
+/** Результат: токен новой сессии либо доменная ошибка. */
+type Response = Result<string, UseCaseError>;
 
+/**
+ * Use case регистрации нового пользователя по email с кодом подтверждения.
+ *
+ * Атомарно создаёт пользователя, привязывает email и nickname через
+ * {@link AccountUnitOfWork} (одна транзакция БД). Сессию создаём после
+ * коммита: если вставка сессии упадёт, аккаунт останется валидным —
+ * пользователь просто повторит вход.
+ */
 @injectable()
 class SignUpWithEmail implements UseCase<Request, Response> {
     constructor(
@@ -31,48 +43,50 @@ class SignUpWithEmail implements UseCase<Request, Response> {
         private readonly sessionRepository = inject(SessionRepository),
     ) {}
 
+    /**
+     * {@inheritDoc UseCase.execute}
+     *
+     * @param request - email и код подтверждения
+     * @returns `{ ok: true, result: sessionToken }` либо `{ ok: false, error }`
+     */
     async execute(request: Request): Promise<Response> {
-        const { nicknameGenerator } = this;
-
-        const authenticationCodeIsVerified = await this.verifyAuthenticationCodeUseCase.execute({
+        const verification = await this.verifyAuthenticationCodeUseCase.execute({
             purpose: "signUp",
             sender: "emailSender",
             authenticationCode: request.authenticationCode,
             key: request.emailAddress,
         });
 
-        if (!authenticationCodeIsVerified) {
-            return { ok: false, reason: "invalidData" };
+        if (!verification.ok) {
+            return { ok: false, error: verification.error };
         }
 
-        return await this.accountUnitOfWork.execute(async (ports) => {
-            const user = await ports.userRepository.add({
-                name: null,
-            });
+        const nickname = await this.nicknameGenerator.generateNickname();
+
+        // Одна транзакция на user + email + nickname: при конфликте уникальности
+        // (гонка двух signUp на один email) изменения откатываются целиком.
+        const userId = await this.accountUnitOfWork.execute(async (ports) => {
+            const user = await ports.userRepository.add({ name: null });
 
             await ports.userEmailRepository.add({
                 userId: user.id,
                 emailAddress: request.emailAddress,
             });
 
-            await ports.userNicknameRepository.set(
-                user.id,
-                await nicknameGenerator.generateNickname(),
-            );
+            await ports.userNicknameRepository.set(user.id, nickname);
 
-            const now = this.dateAndTime.now();
-            const expiredAt = this.dateAndTime.addSeconds(now, this.appConfig.sessionTokenTTL);
-
-            const session = await this.sessionRepository.add({
-                userId: user.id,
-                expiredAt: expiredAt,
-            });
-
-            return {
-                ok: true,
-                result: session.sessionToken,
-            };
+            return user.id;
         });
+
+        const now = this.dateAndTime.now();
+        const expiredAt = this.dateAndTime.addSeconds(now, this.appConfig.sessionTokenTTL);
+
+        const session = await this.sessionRepository.add({
+            userId: userId,
+            expiredAt: expiredAt,
+        });
+
+        return { ok: true, result: session.sessionToken };
     }
 }
 
